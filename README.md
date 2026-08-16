@@ -1,10 +1,21 @@
 # Aquafeed Extrusion Plant Simulator
 
-An interactive simulation of a fish feed extrusion line, from bulk intake through to bulk bagging. A React front end over a tick-based process model that has no React in it at all.
+**[Run it in your browser →](https://extruder.connorwass.com)**
 
-It is a teaching and demonstration tool. The relationships between energy input, expansion, density, oil uptake and durability follow published extrusion behaviour, but the constants are calibrated for playability rather than lifted from a real plant. Do not size equipment with it.
+An interactive simulation of a fish feed extrusion line, from bulk intake through to bulk bagging. Eleven units, three products, and a process model where the physics actually connects: how hard you drive the screw sets the specific mechanical energy, which sets how far the pellet expands at the die, which sets its bulk density, how much oil it can absorb, and whether the finished feed floats or sinks.
 
-**Live:** https://extruder.connorwass.com
+Push the line too hard and it trips. Fit too fine a mill screen and the mash bin drains until the extruder starves. Ask the coater for more oil than the pellet can hold and the surplus sits on the surface, leaches in the bag, and shows up as a durability failure twenty minutes later. There is roughly half an hour of product between the die and the bagger, so every change has to be made once and waited out.
+
+It is a teaching and demonstration tool. The relationships between energy input, expansion, density, oil uptake and durability follow published extrusion behaviour, but the constants are calibrated for playability rather than lifted from a real plant. **Do not size equipment with it.**
+
+### For the technically curious
+
+- The process model in [`src/sim/`](src/sim/) imports no React and touches no DOM, so the whole plant runs headless in Node. Every calibration decision was made that way rather than by clicking sliders.
+- Every random draw goes through a seedable source, which turns "these recipes run on spec" from a claim into [a test](src/sim/__tests__/recipes.test.js): three products, five seeds each, a full 8-hour shift with raw material variability on, zero off-spec bags.
+- Material moves through three different structures — FIFO lot queues, residence-time parcel queues, and perfectly-mixed pools — because [each part of the line needs a different one](#material-flow).
+- Conditioning travels with the material, so preconditioner changes lag by a full retention time while barrel changes act immediately. [There is a test for that too.](src/sim/__tests__/lag.test.js)
+
+No build servers, no API, no account, no data collected. It is a static page that computes everything in your tab.
 
 ---
 
@@ -263,3 +274,17 @@ Things deliberately left out, in rough order of how much they would improve real
 - A shift report on stop: OEE waterfall, spec compliance, energy and water per tonne
 - Scenario mode: start mid-shift with something already wrong and see how fast it gets diagnosed
 - Persisted shift history for comparing runs
+
+---
+
+## Contributing
+
+Issues and pull requests are welcome, particularly from anyone who has run a real extrusion line — the calibration is the part most likely to be wrong, and the [known simplifications](#known-simplifications) are the honest list of where.
+
+If you change anything in `src/sim/`, run `npm test` before opening a PR. The recipe suite is the one that matters: it is what stops a plausible-looking model tweak quietly ruining a product.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE). Use it, fork it, teach with it.
+
+The model is illustrative. It is not a design tool and carries no warranty, expressed or implied, as the licence says at rather more length.
