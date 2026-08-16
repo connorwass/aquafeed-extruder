@@ -4,7 +4,7 @@ An interactive simulation of a fish feed extrusion line, from bulk intake throug
 
 It is a teaching and demonstration tool. The relationships between energy input, expansion, density, oil uptake and durability follow published extrusion behaviour, but the constants are calibrated for playability rather than lifted from a real plant. Do not size equipment with it.
 
-**Live:** https://lab.connorwass.com
+**Live:** https://extruder.connorwass.com
 
 ---
 
