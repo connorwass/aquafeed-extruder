@@ -1,0 +1,39 @@
+# Cloudflare Pages applies this file automatically. Vite copies anything in
+# public/ to the root of dist/, so it lands where Pages expects it.
+#
+# The app makes no network requests, reads no storage and has no backend, so
+# these are defence in depth rather than load-bearing.
+
+/*
+  # No user-supplied content is ever rendered, and scripts are same-origin
+  # only, so there is no XSS vector to speak of. script-src is the one that
+  # matters and it is strict.
+  #
+  # style-src allows 'unsafe-inline' deliberately. React sets the style prop
+  # through the CSSOM (node.style.setProperty), which CSP does not govern, so
+  # a strict value would probably work — but "probably" is a bad bet when the
+  # failure mode is an entirely unstyled page in production. The risk it
+  # accepts is close to zero here because nothing user-controlled reaches the
+  # DOM. Tighten it if you ever verify it on a preview deployment.
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self' https://connorwass.com https://*.connorwass.com
+
+  # Embedding is allowed from your own sites (see frame-ancestors above) so the
+  # simulator can be dropped into a page on connorwass.com. X-Frame-Options is
+  # deliberately omitted: it cannot express an allow-list and would contradict
+  # the CSP directive above.
+
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin
+
+  # The app needs none of these.
+  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
+
+# Vite fingerprints asset filenames, so these can be cached hard and forever.
+# A new build produces new names rather than needing a cache bust.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# HSTS is set at the zone level in the Cloudflare dashboard (SSL/TLS → Edge
+# Certificates → HTTP Strict Transport Security), not here, so that it covers
+# the whole domain rather than just this project.

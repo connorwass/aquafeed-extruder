@@ -1,0 +1,3 @@
+# Public teaching tool — indexing is wanted.
+User-agent: *
+Allow: /
